@@ -1,0 +1,80 @@
+/* Chapter 2 — Teamwork Graph hero (placeholder look) */
+
+.ch2 {
+  background: radial-gradient(ellipse at 50% 45%, #ffffff 0%, var(--paper) 55%, #eef1f6 100%);
+  overflow: hidden;
+}
+
+.ch2-camera {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+}
+
+.ch2-lines line {
+  stroke: var(--line);
+  stroke-width: 2.5;
+}
+
+.ch2-lines line.spoke {
+  stroke-dasharray: 2 10;
+  stroke-linecap: round;
+}
+
+.ch2-title {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-headline);
+  font-weight: 800;
+  font-size: 190px;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+}
+
+.ch2-word {
+  display: block;
+  overflow: hidden;
+  padding: 0 0.04em 0.06em;
+}
+
+.ch2-letter {
+  display: inline-block;
+}
+
+/* Tiles and people are positioned from the frame centre */
+.ch2-tile,
+.ch2-person {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+}
+
+.ch2-tile {
+  border-radius: 26%;
+  box-shadow: 0 10px 24px rgba(9, 30, 66, 0.14), 0 1px 3px rgba(9, 30, 66, 0.12);
+}
+
+.ch2-tile svg {
+  width: 100%;
+  height: 100%;
+}
+
+.ch2-person {
+  border-radius: 50%;
+  border: 5px solid white;
+  box-shadow: 0 10px 24px rgba(9, 30, 66, 0.14);
+  overflow: hidden;
+}
+
+.ch2-person .person-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

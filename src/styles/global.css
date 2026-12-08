@@ -1,0 +1,22 @@
+@import '@fontsource/inter/800.css';
+
+/* Shared styles. Colours come from tokens.ts as CSS variables (--ink, --paper, --line, --font-headline). */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.video-root {
+  background: var(--paper);
+  font-family: var(--font-headline);
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
