@@ -1,6 +1,7 @@
 import React from 'react';
 import { AbsoluteFill, Easing, interpolateColors, useCurrentFrame } from 'remotion';
 import { Avatar, Face } from '../../components/Avatar';
+import { Camera } from '../../components/Camera';
 import { Stage } from '../../components/Stage';
 import { blink, expoOut, float, mix, progress, sec, whipSpin } from '../../effects/motion';
 import { shapePoints } from '../../effects/shapes';
@@ -161,56 +162,58 @@ export const Chapter3: React.FC = () => {
 
   return (
     <AbsoluteFill className="ch3" style={{ background: `radial-gradient(ellipse 55% 75% at 50% 50%, ${avatar.background} 0%, ${colors.paper} 100%)` }}>
-      <Stage>
-        <g transform={`scale(${camera})`}>
-          <Avatar
-            id="ch3"
-            points={shapePoints(avatar.shape)}
-            radius={R}
-            colors={avatar.colors}
-            y={bodyY}
-            angle={angle}
-            scale={bodyScale}
-            under={petals}
-            face={
-              formT >= 1
-                ? {
-                    color: avatar.face,
-                    openLeft: eyesOpen,
-                    openRight: Math.min(eyesOpen, wink),
-                    lookY: -0.12 * lookUp,
-                  }
-                : undefined
-            }
-          >
-            {dots}
-            {formT > 0 && formT < 1 ? <Face face={{ color: avatar.face, smile: formT, openLeft: 0, openRight: 0 }} radius={R} /> : null}
-          </Avatar>
-
-          {f >= flyStart ? (
-            <g transform={`translate(${laptopX} ${laptopY}) rotate(${laptopAngle}) scale(${laptopScale})`}>
-              <Laptop />
-            </g>
-          ) : null}
-
-          {handsIn > 0 ? (
-            <g transform={`translate(0 ${heldY + bodyY})`}>
-              {[-1, 1].map((side) => (
-                <circle
-                  key={side}
-                  cx={side * R * 0.6}
-                  cy={R * 0.18}
-                  r={R * 0.12 * handsIn}
-                  fill={avatar.colors[1]}
-                  stroke={colors.paper}
-                  strokeWidth={6}
-                  paintOrder="stroke"
-                />
-              ))}
-            </g>
-          ) : null}
-        </g>
-      </Stage>
+      <Camera moves={cue.camera.moves} drift={cue.camera.drift}>
+        <Stage>
+          <g transform={`scale(${camera})`}>
+            <Avatar
+              id="ch3"
+              points={shapePoints(avatar.shape)}
+              radius={R}
+              colors={avatar.colors}
+              y={bodyY}
+              angle={angle}
+              scale={bodyScale}
+              under={petals}
+              face={
+                formT >= 1
+                  ? {
+                      color: avatar.face,
+                      openLeft: eyesOpen,
+                      openRight: Math.min(eyesOpen, wink),
+                      lookY: -0.12 * lookUp,
+                    }
+                  : undefined
+              }
+            >
+              {dots}
+              {formT > 0 && formT < 1 ? <Face face={{ color: avatar.face, smile: formT, openLeft: 0, openRight: 0 }} radius={R} /> : null}
+            </Avatar>
+  
+            {f >= flyStart ? (
+              <g transform={`translate(${laptopX} ${laptopY}) rotate(${laptopAngle}) scale(${laptopScale})`}>
+                <Laptop />
+              </g>
+            ) : null}
+  
+            {handsIn > 0 ? (
+              <g transform={`translate(0 ${heldY + bodyY})`}>
+                {[-1, 1].map((side) => (
+                  <circle
+                    key={side}
+                    cx={side * R * 0.6}
+                    cy={R * 0.18}
+                    r={R * 0.12 * handsIn}
+                    fill={avatar.colors[1]}
+                    stroke={colors.paper}
+                    strokeWidth={6}
+                    paintOrder="stroke"
+                  />
+                ))}
+              </g>
+            ) : null}
+          </g>
+        </Stage>
+      </Camera>
     </AbsoluteFill>
   );
 };

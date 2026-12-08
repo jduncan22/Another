@@ -1,8 +1,9 @@
 import React from 'react';
 import { AbsoluteFill, Easing, spring, useCurrentFrame } from 'remotion';
 import { Avatar } from '../../components/Avatar';
+import { Camera } from '../../components/Camera';
 import { Stage } from '../../components/Stage';
-import { FPS, blendHue, blink, hueDirection, expoOut, float, mix, progress, sec, whipSpin } from '../../effects/motion';
+import { FPS, blendColour, blink, expoOut, float, mix, progress, sec, whipSpin } from '../../effects/motion';
 import { blendPoints, shapePoints } from '../../effects/shapes';
 import { avatars } from '../../tokens';
 import { chapter1 as cue } from './cues';
@@ -52,8 +53,8 @@ const stateAt = (f: number) => {
     Easing.inOut(Easing.sin),
   );
   const colors: [string, string] = [
-    blendHue(from.colors[0], to.colors[0], colourT, hueDirection(from.colors[1], to.colors[1])),
-    blendHue(from.colors[1], to.colors[1], colourT),
+    blendColour(from.colors[0], to.colors[0], colourT),
+    blendColour(from.colors[1], to.colors[1], colourT),
   ];
 
   if (f < cut) {
@@ -88,6 +89,12 @@ const stateAt = (f: number) => {
   };
 };
 
+const cutOffset = cue.spin.windUp + cue.spin.pause + cue.spin.whip;
+const cameraMoves = [
+  ...cue.camera.intro,
+  ...cue.switches.flatMap((t) => cue.camera.eachSwitch.map((m) => ({ ...m, at: t + cutOffset + m.at }))),
+];
+
 export const Chapter1: React.FC = () => {
   const frame = useCurrentFrame();
   const now = stateAt(frame);
@@ -102,36 +109,38 @@ export const Chapter1: React.FC = () => {
 
   return (
     <AbsoluteFill className="ch1" style={{ backgroundColor: now.background }}>
-      <Stage>
-        {trail.reverse().map(({ s, strength, i }) => (
+      <Camera moves={cameraMoves} drift={cue.camera.drift}>
+        <Stage>
+          {trail.reverse().map(({ s, strength, i }) => (
+            <Avatar
+              key={i}
+              id={`trail-${i}`}
+              points={s.points}
+              radius={R}
+              colors={s.colors}
+              y={s.y}
+              angle={s.angle}
+              scale={s.scale}
+              opacity={strength}
+            />
+          ))}
           <Avatar
-            key={i}
-            id={`trail-${i}`}
-            points={s.points}
+            id="hero"
+            points={now.points}
             radius={R}
-            colors={s.colors}
-            y={s.y}
-            angle={s.angle}
-            scale={s.scale}
-            opacity={strength}
+            colors={now.colors}
+            y={now.y}
+            angle={now.angle}
+            scale={now.scale}
+            face={{
+              color: now.faceColor,
+              openLeft: now.open,
+              openRight: now.open,
+              lookX: now.lookX,
+            }}
           />
-        ))}
-        <Avatar
-          id="hero"
-          points={now.points}
-          radius={R}
-          colors={now.colors}
-          y={now.y}
-          angle={now.angle}
-          scale={now.scale}
-          face={{
-            color: now.faceColor,
-            openLeft: now.open,
-            openRight: now.open,
-            lookX: now.lookX,
-          }}
-        />
-      </Stage>
+        </Stage>
+      </Camera>
     </AbsoluteFill>
   );
 };

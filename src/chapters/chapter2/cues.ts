@@ -1,3 +1,5 @@
+import type { CameraMove } from '../../effects/camera';
+
 /*
   CHAPTER 2 CUE SHEET — Teamwork Graph "signed out" hero (placeholder)
   All times are in SECONDS from the start of this chapter.
@@ -30,7 +32,14 @@ export const chapter2 = {
     bobAmount: 8, // px of gentle bobbing
   },
 
+  // CAMERA (values from reference video 1). zoom 1 = normal framing.
   camera: {
-    pushIn: 1.06, // slow push-in from 1 to this over the whole chapter
+    moves: [
+      { at: 0, zoom: 2.3 }, // starts tight on the title…
+      { at: 0.8, zoom: 1.0, ease: 'expoOut' }, // …pull-back reveal of the whole graph
+      { at: 4.2, zoom: 1.07, x: -20, ease: 'inOutSine' }, // slow push-in while things orbit
+      { at: 5.0, zoom: 1.3, ease: 'inCubic' }, // speeds up into the cut to chapter 3
+    ] as CameraMove[],
+    drift: { zoomPerSecond: 0.006, sway: 8, swayPeriod: 6 },
   },
 };

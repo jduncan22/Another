@@ -1,3 +1,5 @@
+import type { CameraMove } from '../../effects/camera';
+
 /*
   CHAPTER 3 CUE SHEET — thinking → bloom → face → spin → laptop drop (placeholder art)
   All times are in SECONDS from the start of this chapter.
@@ -59,4 +61,21 @@ export const chapter3 = {
   },
 
   idleFloat: { amplitude: 6, period: 2.6 },
+
+  // CAMERA (values from reference video 1). zoom 1 = normal framing.
+  // The laptop punch above is added on top of these moves.
+  camera: {
+    moves: [
+      { at: 0, zoom: 1.4 }, // arrives close…
+      { at: 0.7, zoom: 1.0, ease: 'expoOut' }, // …pull-back reveal
+      { at: 1.4, zoom: 1.12, ease: 'inOutSine' }, // slow push-in while it thinks
+      { at: 2.2, zoom: 0.88, ease: 'expoOut' }, // pull back to show the bloom
+      { at: 2.9, zoom: 0.92, ease: 'linear' }, // drift during the bloom
+      { at: 3.5, zoom: 1.08, ease: 'inOutCubic' }, // push in as the face forms
+      { at: 4.6, zoom: 1.18, ease: 'inCubic' }, // pushes in through the spin
+      { at: 5.25, zoom: 0.85, ease: 'expoOut' }, // pull back to make room for the laptop
+      { at: 7.6, zoom: 0.95, ease: 'linear' }, // slow push-in to the end
+    ] as CameraMove[],
+    drift: { zoomPerSecond: 0.004, sway: 6, swayPeriod: 5.5 },
+  },
 };

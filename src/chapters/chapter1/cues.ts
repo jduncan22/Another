@@ -1,3 +1,4 @@
+import type { CameraMove } from '../../effects/camera';
 import type { AvatarId } from '../../tokens';
 
 /*
@@ -56,4 +57,22 @@ export const chapter1 = {
   },
 
   idleFloat: { amplitude: 6, period: 2.5 },
+
+  // CAMERA (values from reference video 1). zoom 1 = normal framing.
+  camera: {
+    // Pull-back reveal as the first avatar pops in
+    intro: [
+      { at: 0, zoom: 1.6 },
+      { at: 0.7, zoom: 1.0, ease: 'expoOut' },
+    ] as CameraMove[],
+    // Repeated for every switch. Times are seconds RELATIVE TO THE CUT (negative = before it).
+    eachSwitch: [
+      { at: -0.74, zoom: 1.0, ease: 'inOutSine' }, // wind-up starts
+      { at: 0, zoom: 1.12, ease: 'inCubic' }, // push in through the whip into the cut
+      { at: 0.034, zoom: 1.3, ease: 'snap' }, // 1-frame punch on the cut
+      { at: 0.17, zoom: 1.36, ease: 'outQuad' }, // keeps growing for 4 frames
+      { at: 0.7, zoom: 1.0, ease: 'inOutCubic' }, // settles back (S-curve)
+    ] as CameraMove[],
+    drift: { zoomPerSecond: 0.008, sway: 6, swayPeriod: 5 },
+  },
 };

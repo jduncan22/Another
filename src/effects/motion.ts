@@ -27,40 +27,45 @@ export const progress = (
 
 export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
-const hexToHsl = (hex: string): [number, number, number] => {
+const toLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+const toGamma = (c: number) => (c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055);
+
+const hexToOklab = (hex: string): [number, number, number] => {
   const n = parseInt(hex.replace('#', ''), 16);
-  const r = ((n >> 16) & 255) / 255;
-  const g = ((n >> 8) & 255) / 255;
-  const b = (n & 255) / 255;
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  const l = (max + min) / 2;
-  if (max === min) return [0, 0, l];
-  const d = max - min;
-  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-  const h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  return [h * 60, s, l];
+  const r = toLinear(((n >> 16) & 255) / 255);
+  const g = toLinear(((n >> 8) & 255) / 255);
+  const b = toLinear((n & 255) / 255);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+  ];
 };
 
-/** Blend two hex colours through the colour wheel, so the midpoint stays vivid instead of going grey. */
-export const hueDirection = (a: string, b: string) => {
-  let dh = hexToHsl(b)[0] - hexToHsl(a)[0];
-  if (dh > 180) dh -= 360;
-  if (dh < -180) dh += 360;
-  return dh >= 0 ? 1 : -1;
+const oklabToRgb = ([L, A, B]: [number, number, number]) => {
+  const l = Math.pow(L + 0.3963377774 * A + 0.2158037573 * B, 3);
+  const m = Math.pow(L - 0.1055613458 * A - 0.0638541728 * B, 3);
+  const s = Math.pow(L - 0.0894841775 * A - 1.291485548 * B, 3);
+  const rgb = [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ];
+  return rgb.map((c) => Math.round(Math.min(1, Math.max(0, toGamma(c))) * 255));
 };
 
-/** `direction` forces the way round the wheel (1 or -1), so several stops can travel together. */
-export const blendHue = (a: string, b: string, t: number, direction?: 1 | -1) => {
-  const [h1, s1, l1] = hexToHsl(a);
-  const [h2, s2, l2] = hexToHsl(b);
-  let dh = h2 - h1;
-  if (dh > 180) dh -= 360;
-  if (dh < -180) dh += 360;
-  if (direction === 1 && dh < 0) dh += 360;
-  if (direction === -1 && dh > 0) dh -= 360;
-  const h = (h1 + dh * t + 360) % 360;
-  return `hsl(${h.toFixed(1)}, ${(mix(s1, s2, t) * 100).toFixed(1)}%, ${(mix(l1, l2, t) * 100).toFixed(1)}%)`;
+/**
+ * Blend two hex colours in a straight line (OKLab), so the in-between never passes through
+ * an unrelated hue (e.g. orange → blue doesn't detour via red or magenta).
+ */
+export const blendColour = (a: string, b: string, t: number) => {
+  const p = hexToOklab(a);
+  const q = hexToOklab(b);
+  const [r, g, bl] = oklabToRgb([mix(p[0], q[0], t), mix(p[1], q[1], t), mix(p[2], q[2], t)]);
+  return `rgb(${r}, ${g}, ${bl})`;
 };
 
 export type WhipSettings = {

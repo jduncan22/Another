@@ -1,5 +1,6 @@
 import React from 'react';
-import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from 'remotion';
+import { AbsoluteFill, Easing, useCurrentFrame } from 'remotion';
+import { Camera } from '../../components/Camera';
 import { expoOut, float, progress, sec } from '../../effects/motion';
 import { chapter2 as cue } from './cues';
 import { type Glyph, type GraphNode, links, nodes, rings } from './arrangement';
@@ -70,12 +71,11 @@ export const Chapter2: React.FC = () => {
   });
 
   const linesIn = progress(frame, sec(cue.lines.at), sec(cue.lines.at + cue.lines.fade));
-  const camera = interpolate(frame, [0, sec(cue.length)], [1, cue.camera.pushIn]);
 
   let letterIndex = 0;
   return (
     <AbsoluteFill className="ch2">
-      <div className="ch2-camera" style={{ transform: `scale(${camera})` }}>
+      <Camera moves={cue.camera.moves} drift={cue.camera.drift}>
         <svg className="stage ch2-lines" viewBox="-960 -540 1920 1080" style={{ opacity: linesIn }}>
           {links.map(([a, b]) => (
             <line key={`${a}-${b}`} x1={placed[a].x} y1={placed[a].y} x2={placed[b].x} y2={placed[b].y} />
@@ -126,7 +126,7 @@ export const Chapter2: React.FC = () => {
             )}
           </div>
         ))}
-      </div>
+      </Camera>
     </AbsoluteFill>
   );
 };
